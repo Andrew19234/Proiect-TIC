@@ -17,6 +17,26 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
+  {
+  path: "/health",
+  name: "health",
+  component: () => import("../views/HealthView.vue"),
+   },
+   {
+  path: "/auth",
+  name: "auth",
+  component: () => import("../views/AuthView.vue"),
+},
+{
+  path: "/appointments",
+  name: "appointments",
+  component: () => import("../views/MyAppointmentsView.vue"),
+},
+{
+  path: "/appointments/new",
+  name: "appointment-new",
+  component: () => import("../views/NewAppointmentView.vue"),
+},
   ],
 })
 
