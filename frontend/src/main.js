@@ -7,6 +7,7 @@ import App from "./App.vue";
 import router from "./router";
 
 import "./firebase";
+import { useAuthStore } from "./stores/auth";
 
 const app = createApp(App);
 
@@ -14,7 +15,7 @@ const pinia = createPinia();
 app.use(pinia);
 app.use(router);
 
-import { useAuthStore } from "./stores/auth";
+// init auth store ASAP
 useAuthStore(pinia).init();
 
 app.mount("#app");

@@ -7,9 +7,21 @@ import {
   where,
   orderBy,
   onSnapshot,
+  doc,
+  updateDoc,
 } from "firebase/firestore";
 
-export function createAppointment({ userId, name, phone, carBrand, carModel, plateNumber, serviceType, dateTime, notes }) {
+export function createAppointment({
+  userId,
+  name,
+  phone,
+  carBrand,
+  carModel,
+  plateNumber,
+  serviceType,
+  dateTime,
+  notes,
+}) {
   return addDoc(collection(db, "appointments"), {
     userId,
     name,
@@ -35,5 +47,14 @@ export function listenMyAppointments(userId, callback) {
   return onSnapshot(q, (snap) => {
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     callback(items);
+  });
+}
+
+// UPDATE: user cancels an appointment (status -> canceled)
+export function cancelAppointment(id) {
+  const ref = doc(db, "appointments", id);
+  return updateDoc(ref, {
+    status: "canceled",
+    updatedAt: serverTimestamp(),
   });
 }

@@ -17,31 +17,61 @@ const dateTime = ref("");
 const notes = ref("");
 
 const loading = ref(false);
+const error = ref("");
+
+function isPhoneValid(value) {
+  return /^[0-9 +()-]{6,20}$/.test(String(value || ""));
+}
+
+function isFutureDateTime(value) {
+  // value e de forma "YYYY-MM-DDTHH:mm"
+  if (!value) return false;
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return false;
+  return dt.getTime() > Date.now();
+}
 
 async function submit() {
-  if (!authStore.uid) return alert("Trebuie să fii logat.");
+  error.value = "";
+
+  if (!authStore.uid) {
+    error.value = "Trebuie să fii logat.";
+    return;
+  }
 
   if (!name.value || !phone.value || !carBrand.value || !carModel.value || !plateNumber.value || !dateTime.value) {
-    return alert("Completează toate câmpurile obligatorii.");
+    error.value = "Completează toate câmpurile obligatorii.";
+    return;
+  }
+
+  if (!isPhoneValid(phone.value)) {
+    error.value = "Telefon invalid (folosește doar cifre/spații/+/-/() ).";
+    return;
+  }
+
+  if (!isFutureDateTime(dateTime.value)) {
+    error.value = "Alege o dată/oră validă în viitor.";
+    return;
   }
 
   loading.value = true;
   try {
     await createAppointment({
       userId: authStore.uid,
-      name: name.value,
-      phone: phone.value,
-      carBrand: carBrand.value,
-      carModel: carModel.value,
-      plateNumber: plateNumber.value,
+      name: name.value.trim(),
+      phone: phone.value.trim(),
+      carBrand: carBrand.value.trim(),
+      carModel: carModel.value.trim(),
+      plateNumber: plateNumber.value.trim().toUpperCase(),
       serviceType: serviceType.value,
       dateTime: dateTime.value,
-      notes: notes.value,
+      notes: notes.value.trim(),
     });
 
     router.push("/appointments");
   } catch (e) {
-    alert(e?.message || "Eroare la salvare");
+    console.error(e);
+    error.value = e?.message || "Eroare la salvare.";
   } finally {
     loading.value = false;
   }
@@ -56,7 +86,15 @@ async function submit() {
       Trebuie să fii logat. <RouterLink to="/auth">Auth</RouterLink>
     </p>
 
-    <form v-else @submit.prevent="submit" style="display:grid;gap:10px;">
+    <div style="margin:10px 0;">
+      <RouterLink to="/appointments">← Înapoi la programări</RouterLink>
+    </div>
+
+    <p v-if="error" style="color:#c62828;margin:10px 0;">
+      {{ error }}
+    </p>
+
+    <form v-if="authStore.isLoggedIn" @submit.prevent="submit" style="display:grid;gap:10px;">
       <input v-model="name" placeholder="Nume" required />
       <input v-model="phone" placeholder="Telefon" required />
       <input v-model="carBrand" placeholder="Marca" required />

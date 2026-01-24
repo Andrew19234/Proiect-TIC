@@ -17,3 +17,7 @@ const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+
+// DEBUG (temporar): expune în DevTools pentru a lua rapid token-ul
+window.__firebaseApp = app;
+window.__firebaseAuth = auth;
