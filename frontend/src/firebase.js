@@ -11,13 +11,13 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-console.log("ENV PROJECT ID:", firebaseConfig.projectId); // temporar pt test
+console.log("ENV PROJECT ID:", firebaseConfig.projectId); 
 
 const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
-// DEBUG (temporar): expune în DevTools pentru a lua rapid token-ul
+
 window.__firebaseApp = app;
 window.__firebaseAuth = auth;
