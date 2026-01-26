@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Cars: Users can only manage their own cars
+    match /cars/{carId} {
+      allow read: if isAuthenticated() && (resource == null || isOwner(resource.data.userId));
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+      allow update, delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    // Appointments: Users can read/create their own.
+    // Ideally update is restricted (e.g. only specific fields), here we allow basic ownership check.
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (resource == null || isOwner(resource.data.userId));
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+      allow update: if isAuthenticated() && isOwner(resource.data.userId); 
+      // Note: Backend might simplify this by using Admin SDK to bypass rules, 
+      // but client-side listeners (snapshot) still need these rules for READ.
+    }
+  }
+}

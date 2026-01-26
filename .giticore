@@ -1,9 +1,0 @@
-# Node
-node_modules
-.env
-
-# Build
-dist
-
-# OS
-.DS_Store

@@ -7,6 +7,25 @@ import {
   signOut,
 } from "firebase/auth";
 
+function mapAuthError(errCode) {
+  switch (errCode) {
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "Email sau parolă incorectă.";
+    case "auth/email-already-in-use":
+      return "Acest email este deja folosit.";
+    case "auth/weak-password":
+      return "Parola trebuie să aibă minim 6 caractere.";
+    case "auth/invalid-email":
+      return "Formatul email-ului este invalid.";
+    case "auth/too-many-requests":
+      return "Prea multe încercări. Încearcă mai târziu.";
+    default:
+      return "A apărut o eroare. Încearcă din nou.";
+  }
+}
+
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     user: null,
@@ -20,15 +39,14 @@ export const useAuthStore = defineStore("auth", {
     isLoggedIn: (state) => !!state.user,
     uid: (state) => state.user?.uid || null,
     email: (state) => state.user?.email || null,
+    isAdmin: (state) => state.user?.email === "admin@service.ro",
   },
 
   actions: {
     init() {
-      // nu pornim de 2 ori listener-ul
       if (this._initialized) return;
       this._initialized = true;
 
-      // dacă exista deja, închidem
       if (this._unsub) this._unsub();
 
       this.loading = true;
@@ -40,7 +58,7 @@ export const useAuthStore = defineStore("auth", {
         },
         (err) => {
           console.error("onAuthStateChanged error:", err);
-          this.error = err?.message || "Auth state error";
+          this.error = "Eroare de conexiune la autentificare.";
           this.user = null;
           this.loading = false;
         }
@@ -52,7 +70,7 @@ export const useAuthStore = defineStore("auth", {
       try {
         await createUserWithEmailAndPassword(auth, email, password);
       } catch (e) {
-        this.error = e?.message || "Register failed";
+        this.error = mapAuthError(e.code);
         throw e;
       }
     },
@@ -62,7 +80,7 @@ export const useAuthStore = defineStore("auth", {
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (e) {
-        this.error = e?.message || "Login failed";
+        this.error = mapAuthError(e.code);
         throw e;
       }
     },
@@ -72,8 +90,7 @@ export const useAuthStore = defineStore("auth", {
       try {
         await signOut(auth);
       } catch (e) {
-        this.error = e?.message || "Logout failed";
-        throw e;
+        console.error(e);
       }
     },
   },

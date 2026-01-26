@@ -30,6 +30,7 @@ app.get("/api/me", requireAuth, (req, res) => {
 
 
 app.use("/api/appointments", requireAuth, appointmentsRoutes);
+app.use("/api/cars", requireAuth, require("./routes/cars"));
 
 
 app.use((req, res) => {

@@ -1,2 +1,12 @@
 # firebase admin secrets
 backend/secrets/
+
+# Node
+node_modules
+.env
+
+# Build
+dist
+
+# OS
+.DS_Store

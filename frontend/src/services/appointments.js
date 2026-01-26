@@ -1,60 +1,29 @@
-import { db } from "../firebase";
-import {
-  collection,
-  addDoc,
-  serverTimestamp,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
+import { authenticatedFetch } from "./api";
 
-export function createAppointment({
-  userId,
-  name,
-  phone,
-  carBrand,
-  carModel,
-  plateNumber,
-  serviceType,
-  dateTime,
-  notes,
-}) {
-  return addDoc(collection(db, "appointments"), {
-    userId,
-    name,
-    phone,
-    carBrand,
-    carModel,
-    plateNumber,
-    serviceType,
-    dateTime,
-    notes: notes || "",
-    status: "pending",
-    createdAt: serverTimestamp(),
+export async function createAppointment(data) {
+  return authenticatedFetch("/api/appointments", {
+    method: "POST",
+    body: JSON.stringify(data),
   });
 }
 
-export function listenMyAppointments(userId, callback) {
-  const q = query(
-    collection(db, "appointments"),
-    where("userId", "==", userId),
-    orderBy("createdAt", "desc")
-  );
+export async function getMyAppointments() {
+  return authenticatedFetch("/api/appointments");
+}
 
-  return onSnapshot(q, (snap) => {
-    const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    callback(items);
+export async function getAllAppointments() {
+  return authenticatedFetch("/api/appointments/admin/all");
+}
+
+export async function cancelAppointment(id) {
+  return authenticatedFetch(`/api/appointments/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: "canceled" }),
   });
 }
 
-// UPDATE: user cancels an appointment (status -> canceled)
-export function cancelAppointment(id) {
-  const ref = doc(db, "appointments", id);
-  return updateDoc(ref, {
-    status: "canceled",
-    updatedAt: serverTimestamp(),
+export async function deleteAppointment(id) {
+  return authenticatedFetch(`/api/appointments/${id}`, {
+    method: "DELETE",
   });
 }

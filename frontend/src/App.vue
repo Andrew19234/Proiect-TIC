@@ -1,85 +1,184 @@
 <script setup>
-import { RouterLink, RouterView } from "vue-router";
+import { RouterLink, RouterView, useRouter } from "vue-router";
+import { useAuthStore } from "./stores/auth";
+import { onMounted } from "vue";
+
+const authStore = useAuthStore();
+const router = useRouter();
+
+onMounted(() => {
+  authStore.init();
+});
+
+async function handleLogout() {
+  await authStore.logout();
+  router.push("/auth");
+}
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <div class="app-layout">
+    <header class="main-header">
+      <div class="container header-container">
+        <div class="logo">
+          <RouterLink to="/">
+            <span class="brand-text">Service<span class="accent">Auto</span></span>
+          </RouterLink>
+        </div>
 
-    <div class="wrapper">
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-        <RouterLink to="/health">Health</RouterLink>
-        <RouterLink to="/auth">Auth</RouterLink>
-        <RouterLink to="/appointments">Programări</RouterLink>
-      </nav>
-    </div>
-  </header>
+        <nav v-if="authStore.isLoggedIn" class="main-nav">
+           <RouterLink to="/appointments" active-class="active">Programări</RouterLink>
+           <RouterLink to="/my-cars" active-class="active">Garajul Meu</RouterLink>
+           <RouterLink v-if="authStore.isAdmin" to="/admin" active-class="active" class="admin-link">Panou Admin</RouterLink>
+           <a @click.prevent="handleLogout()" class="logout-link">Log Out</a>
+        </nav>
+        
+        <nav v-else class="main-nav">
+        </nav>
+      </div>
+    </header>
 
-  <RouterView />
+    <main class="main-content">
+      <div class="container">
+        <RouterView v-slot="{ Component }">
+          <transition name="page" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </RouterView>
+      </div>
+    </main>
+
+    <footer class="main-footer">
+      <div class="container">
+        <p>&copy; 2026 Programari Service Auto</p>
+      </div>
+    </footer>
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-header {
+  background: transparent;
+  border-bottom: none;
+  padding: 0;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  box-shadow: none;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 }
 
 .logo {
-  display: block;
-  margin: 0 auto 2rem;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 5px 15px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
 
-nav {
+.brand-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.accent {
+  color: var(--accent-color);
+}
+
+.main-nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.main-nav a {
+  font-weight: 600;
+  color: #ffffff;
+  padding: 8px 0;
+  position: relative;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.main-nav a:hover, .main-nav a.active {
+  color: #ffcccc;
+}
+
+.logo a {
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.logo a:hover {
+  opacity: 0.8;
+}
+
+.main-nav a.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0px;
+  left: 0;
   width: 100%;
-  font-size: 12px;
+  height: 2px;
+  background: var(--accent-color);
+}
+
+.main-content {
+  flex: 1;
+  padding: 40px 0;
+}
+
+.main-footer {
+  background: transparent;
+  border-top: none;
+  padding: 20px 0;
   text-align: center;
-  margin-top: 2rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-top: auto;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
 }
 
-nav a.router-link-exact-active {
-  color: var(--color-text);
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 12px;
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
 }
 
-nav a:first-of-type {
-  border: 0;
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
+.admin-link {
+  font-weight: 700 !important;
+}
 
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+.logout-link {
+  cursor: pointer;
 }
 </style>
